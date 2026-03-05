@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Фотограф</title>
+  <!-- Google Fonts для элегантного шрифта -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f2f0; /* очень светлый серо-бежевый */
+      color: #2e2e2e;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Плавный скролл для якорей */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Контейнер для контента */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Навигация (простая, без вырвиглазности) */
+    .navbar {
+      padding: 24px 0;
+      position: sticky;
+      top: 0;
+      background-color: rgba(243, 242, 240, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+      border-bottom: 1px solid rgba(109, 109, 109, 0.15);
+    }
+
+    .navbar .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 300;
+      letter-spacing: 2px;
+      color: #5a4a3a; /* коричневатый оттенок */
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+
+    .logo:hover {
+      border-bottom-color: #8b6b4d;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 48px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #3e3e3e;
+      font-weight: 400;
+      font-size: 1.1rem;
+      transition: color 0.3s;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 4px;
+    }
+
+    .nav-links a:hover {
+      color: #8b6b4d;
+      border-bottom-color: #8b6b4d;
+    }
+
+    /* Раздел "Обо мне" */
+    .about-section {
+      padding: 100px 0 80px;
+    }
+
+    .about-grid {
+      display: flex;
+      align-items: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+
+    .about-image {
+      flex: 1 1 300px;
+      text-align: center;
+    }
+
+    .about-image img {
+      width: 280px;
+      height: 280px;
+      object-fit: cover;
+      border-radius: 50%;
+      box-shadow: 0 20px 30px -10px rgba(0,0,0,0.2);
+      border: 3px solid #fff;
+      filter: grayscale(20%);
+      transition: transform 0.4s, filter 0.4s;
+    }
+
+    .about-image img:hover {
+      transform: scale(1.02);
+      filter: grayscale(0%);
+    }
+
+    .about-text {
+      flex: 2 1 400px;
+    }
+
+    .about-text h2 {
+      font-size: 2.6rem;
+      font-weight: 300;
+      color: #3a3a3a;
+      margin-bottom: 20px;
+      letter-spacing: -0.5px;
+      border-left: 4px solid #8b6b4d;
+      padding-left: 20px;
+    }
+
+    .about-text p {
+      font-size: 1.2rem;
+      font-weight: 300;
+      color: #4f4f4f;
+      margin-bottom: 24px;
+      max-width: 700px;
+    }
+
+    .about-text .signature {
+      font-style: italic;
+      color: #6d4c3d;
+      font-weight: 400;
+      margin-top: 30px;
+      font-size: 1.3rem;
+    }
+
+    /* Раздел "Мои работы" — галерея с 3D-эффектом при скролле */
+    .gallery-section {
+      padding: 80px 0 120px;
+      background-color: #e8e6e2; /* чуть плотнее серый */
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gallery-section h2 {
+      font-size: 2.6rem;
+      font-weight: 300;
+      color: #3a3a3a;
+      margin-bottom: 60px;
+      letter-spacing: -0.5px;
+      text-align: center;
+      border-bottom: 1px solid #b7a99a;
+      display: inline-block;
+      padding-bottom: 10px;
+    }
+
+    /* Контейнер для горизонтального ряда фотографий */
+    .gallery-scroll {
+      display: flex;
+      gap: 40px;
+      overflow-x: auto;
+      padding: 30px 20px 60px 20px;
+      cursor: grab;
+      scroll-behavior: smooth;
+      perspective: 800px; /* важен для 3D-эффекта */
+      scrollbar-width: thin;
+      scrollbar-color: #8b6b4d #d6d2ca;
+    }
+
+    .gallery-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .gallery-scroll::-webkit-scrollbar-track {
+      background: #d6d2ca;
+    }
+
+    .gallery-scroll::-webkit-scrollbar-thumb {
+      background-color: #8b6b4d;
+      border-radius: 20px;
+    }
+
+    /* Карточка фотографии с 3D-трансформацией */
+    .gallery-item {
+      flex: 0 0 auto;
+      width: 300px;
+      height: 400px;
+      background: #fff;
+      box-shadow: 0 30px 40px -20px rgba(0,0,0,0.3);
+      transition: transform 0.1s ease-out; /* будет динамически меняться через js, но добавим плавности */
+      transform-style: preserve-3d;
+      position: relative;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(30%);
+      transition: filter 0.4s, transform 0.4s;
+    }
+
+    .gallery-item:hover img {
+      filter: grayscale(0%);
+      transform: scale(1.05);
+    }
+
+    /* Лёгкая подпись (опционально) */
+    .gallery-item::after {
+      content: "• • •";
+      position: absolute;
+      bottom: 16px;
+      right: 20px;
+      color: rgba(255,255,255,0.8);
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      opacity: 0.7;
+      transition: opacity 0.3s;
+    }
+
+    .gallery-item:hover::after {
+      opacity: 1;
+    }
+
+    /* Контакты */
+    .contact-section {
+      padding: 100px 0;
+      background-color: #f3f2f0;
+    }
+
+    .contact-section h2 {
+      font-size: 2.6rem;
+      font-weight: 300;
+      color: #3a3a3a;
+      margin-bottom: 50px;
+      letter-spacing: -0.5px;
+      text-align: center;
+    }
+
+    .contact-wrapper {
+      display: flex;
+      justify-content: center;
+      gap: 80px;
+      flex-wrap: wrap;
+    }
+
+    .contact-card {
+      background: #ffffffd9;
+      backdrop-filter: blur(2px);
+      padding: 40px 50px;
+      box-shadow: 0 20px 30px -15px rgba(90, 74, 58, 0.2);
+      border-radius: 4px;
+      text-align: center;
+      min-width: 260px;
+      border: 1px solid #dad7d0;
+    }
+
+    .contact-card .emoji {
+      font-size: 2.8rem;
+      margin-bottom: 15px;
+      opacity: 0.8;
+    }
+
+    .contact-card h3 {
+      font-weight: 400;
+      color: #5a4a3a;
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+      margin-bottom: 15px;
+    }
+
+    .contact-card a {
+      display: block;
+      text-decoration: none;
+      color: #4e4e4e;
+      font-size: 1.2rem;
+      font-weight: 300;
+      transition: color 0.3s;
+      margin: 8px 0;
+      border-bottom: 1px dotted transparent;
+    }
+
+    .contact-card a:hover {
+      color: #8b6b4d;
+      border-bottom-color: #8b6b4d;
+    }
+
+    footer {
+      padding: 30px 0;
+      text-align: center;
+      color: #6b625a;
+      border-top: 1px solid #cfc9c0;
+      font-weight: 300;
+      font-size: 0.95rem;
+    }
+
+    /* Адаптивность */
+    @media (max-width: 800px) {
+      .navbar .container {
+        flex-direction: column;
+        gap: 16px;
+      }
+      .nav-links {
+        gap: 32px;
+      }
+      .about-grid {
+        flex-direction: column;
+        text-align: center;
+      }
+      .about-text h2 {
+        border-left: none;
+        border-bottom: 2px solid #8b6b4d;
+        padding-left: 0;
+        padding-bottom: 10px;
+      }
+      .gallery-scroll {
+        gap: 20px;
+        padding: 20px 10px 40px;
+      }
+      .gallery-item {
+        width: 260px;
+        height: 350px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Навигация -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="#" class="logo">inspiring</a>
+      <div class="nav-links">
+        <a href="#about">Обо мне</a>
+        <a href="#gallery">Работы</a>
+        <a href="#contact">Связаться</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Раздел Обо мне -->
+  <section id="about" class="about-section">
+    <div class="container about-grid">
+      <div class="about-image">
+        <!-- место для фото Марии (замените ссылку) -->
+        <img src="фото9.jpg" alt="Мария">
+      </div>
+      <div class="about-text">
+        <h2>Привет, я Мария</h2>
+        <p>Уже два лета и две зимы мой объектив ищет то, что скрыто от обычного взгляда. Мне 18 лет, и фотография для меня — не просто щелчок затвора, а способ остановить мгновение, в котором обычное становится необычным.</p>
+        <p>Я снимаю природу — её текстуры и дыхание; здания — линии и свет на стенах; объекты — их тихую жизнь. Всё вокруг уже прекрасно, просто нужно чуть сместить угол, наклонить голову, и мир открывает свои тайны. В этом моя страсть — показать вам красоту, которая всегда рядом, но которую редко замечают.</p>
+        <div class="signature">— через объектив с душой</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Раздел Мои работы (галерея с 3D-эффектом) -->
+  <section id="gallery" class="gallery-section">
+    <div class="container">
+      <h2>избранные кадры</h2>
+    </div>
+    <!-- Горизонтальный скролл с фотографиями. ВНИМАНИЕ: здесь 8 фото, пропишите свои ссылки вместо placeholder -->
+    <div class="gallery-scroll" id="galleryScroll">
+      <!-- 8 фото. Каждое фото обёрнуто в div.gallery-item. В src укажите свои ссылки. -->
+      <div class="gallery-item"><img src="фото11.jpg" alt="Красота"></div>
+      <div class="gallery-item"><img src="фото2.jpg" alt="Красота"></div>
+      <div class="gallery-item"><img src="фото3.jpg" alt="Красота"></div>
+      <div class="gallery-item"><img src="фото4.jpg" alt="Красота"></div>
+      <div class="gallery-item"><img src="фото5.jpg" alt="Красота"></div>
+      <div class="gallery-item"><img src="фото6.jpg" alt="Красота"></div>
+      <div class="gallery-item"><img src="фото7.jpg" alt="Красота"></div>
+      <div class="gallery-item"><img src="фото8.jpg" alt="Красота"></div>
+    </div>
+    <div style="text-align: center; margin-top: 20px; color: #6d6d6d; font-weight: 300;">* прокручивайте горизонтально, эффект вращения усилится при скролле страницы</div>
+  </section>
+
+  <!-- Раздел Контакты -->
+  <section id="contact" class="contact-section">
+    <div class="container">
+      <h2>связаться со мной</h2>
+      <div class="contact-wrapper">
+        <div class="contact-card">
+          <div class="emoji">📬</div>
+          <h3>Почта</h3>
+          <a href="mailto:maria.m@photostories.ru">maria.m@photostories.ru</a>
+          <a href="mailto:hello@maria.photo">hello@maria.photo</a>
+        </div>
+        <div class="contact-card">
+          <div class="emoji">📞</div>
+          <h3>Телефон</h3>
+          <a href="tel:+79991112233">+7 (999) 111-22-33</a>
+          <a href="tel:+78123334455">+7 (812) 333-44-55</a>
+          <p style="font-size: 0.9rem; margin-top: 10px; color:#777;">Telegram / WhatsApp</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>© Мария — взгляд на красоту под другим углом. 2025</p>
+    </div>
+  </footer>
+
+  <!-- Небольшой JS для создания 3D-эффекта вращения при скролле -->
+  <script>
+    (function() {
+      // Элементы галереи
+      const galleryItems = document.querySelectorAll('.gallery-item');
+      const gallerySection = document.getElementById('gallery');
+      
+      if (!galleryItems.length || !gallerySection) return;
+
+      // Функция обновления трансформации на основе скролла
+      function updateGalleryRotation() {
+        // Получаем координаты секции относительно viewport
+        const rect = gallerySection.getBoundingClientRect();
+        const windowHeight = window.innerHeight;
+
+        // Вычисляем прогресс: 0 когда секция только появилась снизу, 1 когда исчезла сверху
+        // Используем пересечение секции с центром экрана для более плавного эффекта
+        const sectionTop = rect.top;
+        const sectionBottom = rect.bottom;
+
+        // Расстояние от верхней границы секции до низа экрана
+        const distanceFromTop = windowHeight - sectionTop;
+        // Расстояние от нижней границы секции до верха экрана
+        const distanceFromBottom = sectionBottom;
+
+        // Прогресс от 0 до 1, где 0 - секция только внизу, 1 - секция ушла вверх
+        let progress = 0;
+        if (sectionTop < windowHeight && sectionBottom > 0) {
+          // Секция видима. Прогресс считаем относительно центра экрана
+          const visiblePart = Math.min(1, (windowHeight - sectionTop) / (windowHeight + rect.height));
+          progress = Math.min(1, Math.max(0, visiblePart));
+        } else if (sectionTop < 0) {
+          progress = 1; // Секция выше экрана
+        } else {
+          progress = 0; // Секция ниже экрана
+        }
+
+        // Немного скорректируем, чтобы вращение начиналось раньше и заканчивалось позже
+        // Используем синусоидальный характер для более плавного входа/выхода
+        // Ограничим угол от -25deg до 25deg (максимум 30, но мягче)
+        const maxAngle = 30; 
+        // progress от 0 до 1 преобразуем в угол от -maxAngle/2 до maxAngle/2
+        // но сделаем так: в начале просмотра -15deg, в середине 0, в конце +15deg
+        const angle = (progress - 0.5) * maxAngle * 1.2; // от -18 до +18 примерно
+
+        // Применяем вращение к каждому элементу с небольшим индивидуальным смещением
+        galleryItems.forEach((item, index) => {
+          // Смещение для разнообразия: индекс влияет на множитель в пределах [-5 .. 5]
+          const offset = (index % 3 - 1) * 4; // -4, 0, или 4
+          const finalAngle = angle + offset;
+          // Добавляем легкий translateZ для глубины
+          item.style.transform = `perspective(800px) rotateY(${finalAngle}deg) translateZ(10px)`;
+        });
+      }
+
+      // Оптимизация: ограничиваем частоту вызовов через requestAnimationFrame
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            updateGalleryRotation();
+            ticking = false;
+          });
+          ticking = true;
+        }
+      });
+
+      // Также обновляем при загрузке и изменении размера (пересчет позиций)
+      window.addEventListener('resize', updateGalleryRotation);
+      updateGalleryRotation(); // вызываем сразу
+    })();
+  </script>
+
+  <!-- Дополнительный небольшой скрипт для горизонтальной прокрутки колёсиком (по желанию, для удобства) -->
+  <script>
+    (function() {
+      const scrollContainer = document.querySelector('.gallery-scroll');
+      if (scrollContainer) {
+        scrollContainer.addEventListener('wheel', (evt) => {
+          evt.preventDefault();
+          scrollContainer.scrollLeft += evt.deltaY;
+        }, { passive: false });
+      }
+    })();
+  </script>
+</body>
+</html>
